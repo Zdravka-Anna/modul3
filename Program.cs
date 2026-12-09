@@ -82,29 +82,81 @@ foreach (var pair in Task2())
 void Task3()
 {
     var stats = allDoctors
-        .Select(d =>
+        .Join(allAppointments.Where(a => a.cost != null),
+              d => d.id,
+              a => a.doctor_id,
+              (d, a) => new { d.name, cost = a.cost!.Value })
+        .GroupBy(x => x.name)
+        .Select(g => new
         {
-            var prices = allAppointments
-                .Where(a => a.doctor_id == d.id && a.cost != null)
-                .Select(a => a.cost!.Value)
-                .ToList();
-
-            return new
-            {
-                d.name,
-                sum = prices.Any() ? prices.Sum() : 0m,
-                avg = prices.Any() ? prices.Average() : 0m,
-                min = prices.Any() ? prices.Min() : 0m,
-                max = prices.Any() ? prices.Max() : 0m
-            };
+            name = g.Key,
+            sum = g.Sum(x => x.cost),
+            avg = g.Average(x => x.cost),
+            min = g.Min(x => x.cost),
+            max = g.Max(x => x.cost)
         })
         .ToList();
-
+    Console.WriteLine("\n=== Завдання 3 ===");
     foreach (var s in stats)
     {
-        Console.WriteLine($"{s.name}: сума={s.sum}, середня={s.avg}, мін={s.min}, макс={s.max}");
+        Console.WriteLine($"{s.name}: сума={s.sum}, середня={s.avg:F2}, мін={s.min}, макс={s.max}");
     }
 }
-
-Console.WriteLine("\n=== Завдання 3 ===");
 Task3();
+
+List<string> Task4()
+{
+    return allDoctors.Select(d => d.name)
+        .Concat(allPatients.Select(p => p.name))
+        .OrderBy(name => name)
+        .ToList();
+}
+
+Console.WriteLine("\n=== Завдання 4 ===");
+foreach (var name in Task4())
+    Console.WriteLine(name);
+
+
+void Task5()
+{
+    var result = allPatients
+        .Join(allAppointments,
+              p => p.id,
+              a => a.patient_id,
+              (p, a) => new { p.name, a.appointment_date })
+        .GroupBy(x => x.name)
+        .Select(g => new
+        {
+            name = g.Key,
+            firstVisit = g.Min(x => x.appointment_date),
+            lastVisit = g.Max(x => x.appointment_date)
+        })
+        .ToList();
+    Console.WriteLine("\n=== Завдання 5 ===");
+    foreach (var item in result)
+    {
+        Console.WriteLine($"{item.name}: перший — {item.firstVisit}, останній — {item.lastVisit}");
+    }
+}
+Task5();
+
+void Task6()
+{
+    var months = allAppointments
+        .GroupBy(a => new { a.appointment_date.Year, a.appointment_date.Month })
+        .Select(g => new
+        {
+            period = $"{g.Key.Month:D2}.{g.Key.Year}",
+            count = g.Count(),
+            totalCost = g.Where(a => a.cost != null).Sum(a => a.cost!.Value)
+        })
+        .OrderByDescending(x => x.totalCost)
+        .ToList();
+
+    Console.WriteLine("\n=== Завдання 6 ===");
+    foreach (var m in months)
+    {
+        Console.WriteLine($"Місяць {m.period}: прийомів = {m.count}, сума = {m.totalCost} грн");
+    }
+}
+Task6();
