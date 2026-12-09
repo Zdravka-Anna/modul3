@@ -9,11 +9,11 @@ using Variant4_Clinic;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 // ==================== ВАРІАНТ 1: БІБЛІОТЕКА ====================
-using var db = new LibraryContext();
-var allAuthors = db.authors.ToList();
-var allBooks = db.books.ToList();
-var allLoans = db.loans.ToList();
-Console.WriteLine($"Library OK: authors={allAuthors.Count}, books={allBooks.Count}, loans={allLoans.Count}");
+//using var db = new LibraryContext();
+//var allAuthors = db.authors.ToList();
+//var allBooks = db.books.ToList();
+//var allLoans = db.loans.ToList();
+//Console.WriteLine($"Library OK: authors={allAuthors.Count}, books={allBooks.Count}, loans={allLoans.Count}");
 
 // ==================== ВАРІАНТ 2: ІНТЕРНЕТ-МАГАЗИН ====================
 // using var db = new ShopContext();
@@ -31,8 +31,31 @@ Console.WriteLine($"Library OK: authors={allAuthors.Count}, books={allBooks.Coun
 // Console.WriteLine($"University OK: students={allStudents.Count}, courses={allCourses.Count}, enrollments={allEnrollments.Count}");
 
 // ==================== ВАРІАНТ 4: ПОЛІКЛІНІКА ====================
-// using var db = new ClinicContext();
-// var allDoctors = db.doctors.ToList();
-// var allPatients = db.patients.ToList();
-// var allAppointments = db.appointments.ToList();
-// Console.WriteLine($"Clinic OK: doctors={allDoctors.Count}, patients={allPatients.Count}, appointments={allAppointments.Count}");
+using var db = new ClinicContext();
+var allDoctors = db.doctors.ToList();
+var allPatients = db.patients.ToList();
+var allAppointments = db.appointments.ToList();
+Console.WriteLine($"Clinic OK: doctors={allDoctors.Count}, patients={allPatients.Count}, appointments={allAppointments.Count}");
+
+List<string> Task1(string specialty)
+{
+    return allDoctors
+        .Where(d => d.specialty.ToLower() == specialty.ToLower())
+        .Select(d => new
+        {
+            d.name,
+            patientsCount = allAppointments
+                .Where(a => a.doctor_id == d.id)
+                .Select(a => a.patient_id)
+                .Distinct()
+                .Count()
+        })
+        .OrderByDescending(x => x.patientsCount)
+        .ThenBy(x => x.name)
+        .Select(x => $"{x.name} (пацієнтів: {x.patientsCount})")
+        .ToList();
+}
+
+Console.WriteLine("\n=== Завдання 1 ===");
+foreach (var item in Task1("Терапевт"))
+    Console.WriteLine(item);
