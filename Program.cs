@@ -77,3 +77,34 @@ Console.WriteLine("\n=== Завдання 2 ===");
 foreach (var pair in Task2())
     Console.WriteLine($"{pair.Key}: {pair.Value} візитів");
 
+
+
+void Task3()
+{
+    var stats = allDoctors
+        .Select(d =>
+        {
+            var prices = allAppointments
+                .Where(a => a.doctor_id == d.id && a.cost != null)
+                .Select(a => a.cost!.Value)
+                .ToList();
+
+            return new
+            {
+                d.name,
+                sum = prices.Any() ? prices.Sum() : 0m,
+                avg = prices.Any() ? prices.Average() : 0m,
+                min = prices.Any() ? prices.Min() : 0m,
+                max = prices.Any() ? prices.Max() : 0m
+            };
+        })
+        .ToList();
+
+    foreach (var s in stats)
+    {
+        Console.WriteLine($"{s.name}: сума={s.sum}, середня={s.avg}, мін={s.min}, макс={s.max}");
+    }
+}
+
+Console.WriteLine("\n=== Завдання 3 ===");
+Task3();
