@@ -160,3 +160,45 @@ void Task6()
     }
 }
 Task6();
+
+List<string> Task7()
+{
+    var visitsWithSpec = allAppointments
+        .Join(allDoctors,
+              a => a.doctor_id,
+              d => d.id,
+              (a, d) => new { a.patient_id, spec = d.specialty.ToLower() })
+        .ToList();
+
+    var list= allPatients
+        .Where(p =>
+            visitsWithSpec.Any(v => v.patient_id == p.id && v.spec == "терапевт") &&
+            visitsWithSpec.Any(v => v.patient_id == p.id && v.spec == "хірург") &&
+            !visitsWithSpec.Any(v => v.patient_id == p.id && v.spec == "офтальмолог"))
+        .Select(p => p.name)
+        .ToList();
+
+    return list;
+
+}
+Console.WriteLine("\n=== Завдання 7 ===");
+foreach (var patient in Task7())
+    Console.WriteLine(patient);
+
+string Task8(decimal p)
+{
+    var expensive = allAppointments
+        .Where(a => a.cost != null && a.cost.Value > p)
+        .ToList();
+
+    var items = expensive
+        .Select(a => $"Візит #{a.id} ({a.appointment_date}): {a.cost!.Value} грн")
+        .ToList();
+
+    decimal totalSum = expensive.Sum(a => a.cost!.Value);
+    items.Add($"Загальна сума: {totalSum} грн");
+
+    return string.Join("; ", items);
+}
+Console.WriteLine("\n=== Завдання 8 ===");
+Console.WriteLine(Task8(500m));
