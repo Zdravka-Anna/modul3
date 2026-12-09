@@ -39,7 +39,7 @@ Console.WriteLine($"Clinic OK: doctors={allDoctors.Count}, patients={allPatients
 
 List<string> Task1(string specialty)
 {
-    return allDoctors
+    var list = allDoctors
         .Where(d => d.specialty.ToLower() == specialty.ToLower())
         .Select(d => new
         {
@@ -54,8 +54,26 @@ List<string> Task1(string specialty)
         .ThenBy(x => x.name)
         .Select(x => $"{x.name} (пацієнтів: {x.patientsCount})")
         .ToList();
+    return list;
 }
 
 Console.WriteLine("\n=== Завдання 1 ===");
-foreach (var item in Task1("Терапевт"))
-    Console.WriteLine(item);
+foreach (var p in Task1("Терапевт"))
+    Console.WriteLine(p);
+
+
+Dictionary<string, int> Task2()
+{
+    var dict = allPatients
+        .Where(p => p.birth_year > 1996)
+        .ToDictionary(
+            p => p.name,
+            p => allAppointments.Count(a => a.patient_id == p.id)
+        );
+    return dict;
+}
+
+Console.WriteLine("\n=== Завдання 2 ===");
+foreach (var pair in Task2())
+    Console.WriteLine($"{pair.Key}: {pair.Value} візитів");
+
